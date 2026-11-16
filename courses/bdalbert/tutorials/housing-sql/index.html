@@ -569,6 +569,11 @@
         <a href="/courses/bdalbert/tutorials/housing-sql/">3. Data analysis with SQL</a>
       </li>
       
+      
+      <li class="Tutorials">
+        <a href="/courses/bdalbert/tutorials/subqueries/">4. Subqueries and CTEs</a>
+      </li>
+      
     </ul>
     </div>
     
@@ -708,9 +713,9 @@ but not in both.</p>
 <div id="working-with-dates" class="section level1" number="5">
 <h1><span class="header-section-number">5</span> Working with dates</h1>
 <p>Do you want to know how many days remain until the database exam?</p>
-<pre><code>SELECT DATE(&#39;2026-12-07&#39;) - CURRENT_DATE</code></pre>
+<pre><code>SELECT DATE(&#39;2026-11-30&#39;) - CURRENT_DATE</code></pre>
 <p>Or do you want to know which day of the week the exam falls on?</p>
-<pre><code>SELECT TO_CHAR(DATE &#39;2026-12-07&#39;, &#39;Day&#39;);</code></pre>
+<pre><code>SELECT TO_CHAR(DATE &#39;2026-11-30&#39;, &#39;Day&#39;);</code></pre>
 <p>The previous queries show that:</p>
 <ul>
 <li><p>You can create a date from a string using the function DATE.</p></li>
@@ -744,6 +749,7 @@ This is where join operations come into play.</p>
 <p>Let’s find out.</p>
 <p>👉 <strong>Exercise.</strong> Write a query that returns the cities that have no properties registered in a transaction.</p>
 <p><strong>HINT.</strong> This is a useful case for testing an OUTER JOIN.</p>
+<p>👉 <strong>Exercise.</strong> Write a query to retrieve all properties that have not been involved in any transactions.</p>
 </div>
 <div id="conditional-logic" class="section level1" number="7">
 <h1><span class="header-section-number">7</span> Conditional logic</h1>
@@ -815,96 +821,6 @@ Order the result by price in descending order.
 Use the ROUND function to round the price to the nearest whole number.
 <strong>HINT.</strong> Remember that, for some properties, the built area may be 0 or NULL. We need to handle these cases
 to avoid an error.</p>
-<p>In the result of the previous query, you may have noticed some very high prices per square meter.
-These correspond to particular cases.
-For an analysis of the housing market, we may want to ignore them.
-For example, we may want to consider only houses with a price per square meter less than or equal to 15,000.</p>
-<p>👉 <strong>Exercise.</strong> Try to apply this filter. Can you do it? If not, that is normal: we need a subquery.</p>
-</div>
-<div id="subqueries" class="section level1" number="8">
-<h1><span class="header-section-number">8</span> Subqueries</h1>
-<p>A subquery is a query contained within another SQL statement; the latter is referred to as
-the containing statement.
-The containing statement can be another query or an INSERT, DELETE, or UPDATE statement.</p>
-<p>A subquery is always enclosed in parentheses, and it is usually executed before the containing
-statement.
-Like any other query, a subquery always returns a table. The number of rows and columns in the returned
-table affects how the result of the subquery can be used.</p>
-<pre><code>SELECT dept_code, dept_name
-FROM department
-WHERE reg_code &lt;&gt; 
-    (SELECT reg_code
-     FROM region
-     WHERE reg_name = &#39;Île-de-France&#39; )</code></pre>
-<p>In the previous example, the subquery returns only one row and one column.
-This is known as a <strong>scalar subquery</strong> and can appear on either side of a condition using the operators
-<code>=</code>, <code>&lt;&gt;</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code>.</p>
-<p>👉 <strong>Exercise.</strong> Write a query that returns the city name, department name, and region name for <strong>all</strong> properties
-that have the maximum built area.</p>
-<p>If you use these operators with subqueries that return more than one row or column, you get an error,
-as in the following example:</p>
-<pre><code>SELECT dept_code, dept_name
-FROM department
-WHERE reg_code =
-    (SELECT reg_code
-     FROM region
-     WHERE reg_name &lt;&gt; &#39;Île-de-France&#39; )</code></pre>
-<div id="multiple-row-single-column-subqueries" class="section level2" number="8.1">
-<h2><span class="header-section-number">8.1</span> Multiple-row, single-column subqueries</h2>
-<p>If the subquery returns more than one row and a single column, four operations are useful:</p>
-<ul>
-<li><p>IN: check whether a value is within a set of values;</p></li>
-<li><p>NOT IN: check whether a value is not within a set of values;</p></li>
-<li><p>ALL: allows you to compare a single value with all values in a set.
-A condition using ALL evaluates to TRUE if all comparisons are TRUE.
-It is used in conjunction with comparison operators (e.g., = ALL, &gt; ALL, …)</p></li>
-<li><p>ANY: allows you to compare a single value with the values in a set.
-Unlike ALL, a condition using ANY evaluates to TRUE if any of the comparisons is TRUE.</p></li>
-</ul>
-<p>👉 <strong>Exercise.</strong> Try using IN instead of <code>=</code> to rewrite the last query that produced an error.</p>
-<p>👉 <strong>Exercise.</strong> Write a query that returns the names of <strong>all</strong> regions with the fewest departments.</p>
-</div>
-<div id="multicolumn-subqueries" class="section level2" number="8.2">
-<h2><span class="header-section-number">8.2</span> Multicolumn subqueries</h2>
-<p>Multicolumn subqueries return tables with multiple columns.
-The following example returns the distinct property types and numbers of main rooms
-for properties with a built area of less than 1,000 square meters that have the same values
-of (property_type, num_main_rooms) as properties with a built area of at least 1,000
-square meters.</p>
-<pre><code>SELECT DISTINCT property_type, num_main_rooms 
-FROM property
-WHERE built_area &lt; 1000 
-    AND (property_type, num_main_rooms) IN (
-        SELECT property_type, num_main_rooms
-        FROM property
-        WHERE built_area &gt;= 1000
-);</code></pre>
-<p>👉 <strong>Exercise.</strong> Write a query that returns cities outside department 75 (Paris)
-that have at least one transaction with exactly the same property value and transaction date as a transaction in Paris.</p>
-</div>
-<div id="subqueries-as-data-sources" class="section level2" number="8.3">
-<h2><span class="header-section-number">8.3</span> Subqueries as data sources</h2>
-<p>So far, we have seen examples of subqueries used in the WHERE clause.
-Since a subquery returns a table, it can also be used in the FROM clause.
-In this case, the subquery must be given a name (or alias).</p>
-<p>Here is an example.</p>
-<pre><code>SELECT city_name, avg_built_area
-FROM (
-    SELECT c.city_name,
-           AVG(p.built_area) AS avg_built_area
-    FROM property p
-    JOIN street s USING (street_id)
-    JOIN city c USING (city_id)
-    GROUP BY c.city_name
-) AS city_averages
-WHERE avg_built_area &gt; 100;</code></pre>
-<p>We are now ready to write the query that filters out houses with a very high price per square meter.</p>
-<p>👉 <strong>Exercise.</strong> Write a query that returns the price per square meter for each property that is a house.
-Order the result by price in descending order.
-Use the ROUND function to round the price to the nearest whole number.
-Keep only houses with a price per square meter of 15,000 or less.</p>
-<p>👉 <strong>Exercise.</strong> Write a query to find sales whose property value is greater than the average sales value for that property type.</p>
-</div>
 </div>
 
           </div>

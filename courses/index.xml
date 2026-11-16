@@ -38905,9 +38905,9 @@ but not in both.&lt;/p&gt;
 &lt;div id=&#34;working-with-dates&#34; class=&#34;section level1&#34; number=&#34;5&#34;&gt;
 &lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;5&lt;/span&gt; Working with dates&lt;/h1&gt;
 &lt;p&gt;Do you want to know how many days remain until the database exam?&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT DATE(&amp;#39;2026-12-07&amp;#39;) - CURRENT_DATE&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;SELECT DATE(&amp;#39;2026-11-30&amp;#39;) - CURRENT_DATE&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;Or do you want to know which day of the week the exam falls on?&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT TO_CHAR(DATE &amp;#39;2026-12-07&amp;#39;, &amp;#39;Day&amp;#39;);&lt;/code&gt;&lt;/pre&gt;
+&lt;pre&gt;&lt;code&gt;SELECT TO_CHAR(DATE &amp;#39;2026-11-30&amp;#39;, &amp;#39;Day&amp;#39;);&lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;The previous queries show that:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;p&gt;You can create a date from a string using the function DATE.&lt;/p&gt;&lt;/li&gt;
@@ -38941,6 +38941,7 @@ This is where join operations come into play.&lt;/p&gt;
 &lt;p&gt;Let’s find out.&lt;/p&gt;
 &lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the cities that have no properties registered in a transaction.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;HINT.&lt;/strong&gt; This is a useful case for testing an OUTER JOIN.&lt;/p&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query to retrieve all properties that have not been involved in any transactions.&lt;/p&gt;
 &lt;/div&gt;
 &lt;div id=&#34;conditional-logic&#34; class=&#34;section level1&#34; number=&#34;7&#34;&gt;
 &lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;7&lt;/span&gt; Conditional logic&lt;/h1&gt;
@@ -39012,96 +39013,6 @@ Order the result by price in descending order.
 Use the ROUND function to round the price to the nearest whole number.
 &lt;strong&gt;HINT.&lt;/strong&gt; Remember that, for some properties, the built area may be 0 or NULL. We need to handle these cases
 to avoid an error.&lt;/p&gt;
-&lt;p&gt;In the result of the previous query, you may have noticed some very high prices per square meter.
-These correspond to particular cases.
-For an analysis of the housing market, we may want to ignore them.
-For example, we may want to consider only houses with a price per square meter less than or equal to 15,000.&lt;/p&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Try to apply this filter. Can you do it? If not, that is normal: we need a subquery.&lt;/p&gt;
-&lt;/div&gt;
-&lt;div id=&#34;subqueries&#34; class=&#34;section level1&#34; number=&#34;8&#34;&gt;
-&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;8&lt;/span&gt; Subqueries&lt;/h1&gt;
-&lt;p&gt;A subquery is a query contained within another SQL statement; the latter is referred to as
-the containing statement.
-The containing statement can be another query or an INSERT, DELETE, or UPDATE statement.&lt;/p&gt;
-&lt;p&gt;A subquery is always enclosed in parentheses, and it is usually executed before the containing
-statement.
-Like any other query, a subquery always returns a table. The number of rows and columns in the returned
-table affects how the result of the subquery can be used.&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT dept_code, dept_name
-FROM department
-WHERE reg_code &amp;lt;&amp;gt; 
-    (SELECT reg_code
-     FROM region
-     WHERE reg_name = &amp;#39;Île-de-France&amp;#39; )&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;In the previous example, the subquery returns only one row and one column.
-This is known as a &lt;strong&gt;scalar subquery&lt;/strong&gt; and can appear on either side of a condition using the operators
-&lt;code&gt;=&lt;/code&gt;, &lt;code&gt;&amp;lt;&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;&lt;/code&gt;, &lt;code&gt;&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;=&lt;/code&gt;, &lt;code&gt;&amp;gt;=&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the city name, department name, and region name for &lt;strong&gt;all&lt;/strong&gt; properties
-that have the maximum built area.&lt;/p&gt;
-&lt;p&gt;If you use these operators with subqueries that return more than one row or column, you get an error,
-as in the following example:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT dept_code, dept_name
-FROM department
-WHERE reg_code =
-    (SELECT reg_code
-     FROM region
-     WHERE reg_name &amp;lt;&amp;gt; &amp;#39;Île-de-France&amp;#39; )&lt;/code&gt;&lt;/pre&gt;
-&lt;div id=&#34;multiple-row-single-column-subqueries&#34; class=&#34;section level2&#34; number=&#34;8.1&#34;&gt;
-&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;8.1&lt;/span&gt; Multiple-row, single-column subqueries&lt;/h2&gt;
-&lt;p&gt;If the subquery returns more than one row and a single column, four operations are useful:&lt;/p&gt;
-&lt;ul&gt;
-&lt;li&gt;&lt;p&gt;IN: check whether a value is within a set of values;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;NOT IN: check whether a value is not within a set of values;&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;ALL: allows you to compare a single value with all values in a set.
-A condition using ALL evaluates to TRUE if all comparisons are TRUE.
-It is used in conjunction with comparison operators (e.g., = ALL, &amp;gt; ALL, …)&lt;/p&gt;&lt;/li&gt;
-&lt;li&gt;&lt;p&gt;ANY: allows you to compare a single value with the values in a set.
-Unlike ALL, a condition using ANY evaluates to TRUE if any of the comparisons is TRUE.&lt;/p&gt;&lt;/li&gt;
-&lt;/ul&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Try using IN instead of &lt;code&gt;=&lt;/code&gt; to rewrite the last query that produced an error.&lt;/p&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the names of &lt;strong&gt;all&lt;/strong&gt; regions with the fewest departments.&lt;/p&gt;
-&lt;/div&gt;
-&lt;div id=&#34;multicolumn-subqueries&#34; class=&#34;section level2&#34; number=&#34;8.2&#34;&gt;
-&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;8.2&lt;/span&gt; Multicolumn subqueries&lt;/h2&gt;
-&lt;p&gt;Multicolumn subqueries return tables with multiple columns.
-The following example returns the distinct property types and numbers of main rooms
-for properties with a built area of less than 1,000 square meters that have the same values
-of (property_type, num_main_rooms) as properties with a built area of at least 1,000
-square meters.&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT DISTINCT property_type, num_main_rooms 
-FROM property
-WHERE built_area &amp;lt; 1000 
-    AND (property_type, num_main_rooms) IN (
-        SELECT property_type, num_main_rooms
-        FROM property
-        WHERE built_area &amp;gt;= 1000
-);&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns cities outside department 75 (Paris)
-that have at least one transaction with exactly the same property value and transaction date as a transaction in Paris.&lt;/p&gt;
-&lt;/div&gt;
-&lt;div id=&#34;subqueries-as-data-sources&#34; class=&#34;section level2&#34; number=&#34;8.3&#34;&gt;
-&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;8.3&lt;/span&gt; Subqueries as data sources&lt;/h2&gt;
-&lt;p&gt;So far, we have seen examples of subqueries used in the WHERE clause.
-Since a subquery returns a table, it can also be used in the FROM clause.
-In this case, the subquery must be given a name (or alias).&lt;/p&gt;
-&lt;p&gt;Here is an example.&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;SELECT city_name, avg_built_area
-FROM (
-    SELECT c.city_name,
-           AVG(p.built_area) AS avg_built_area
-    FROM property p
-    JOIN street s USING (street_id)
-    JOIN city c USING (city_id)
-    GROUP BY c.city_name
-) AS city_averages
-WHERE avg_built_area &amp;gt; 100;&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;We are now ready to write the query that filters out houses with a very high price per square meter.&lt;/p&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the price per square meter for each property that is a house.
-Order the result by price in descending order.
-Use the ROUND function to round the price to the nearest whole number.
-Keep only houses with a price per square meter of 15,000 or less.&lt;/p&gt;
-&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query to find sales whose property value is greater than the average sales value for that property type.&lt;/p&gt;
-&lt;/div&gt;
 &lt;/div&gt;
 </description>
     </item>
@@ -40027,6 +39938,212 @@ Write a query to compute the median price per square meter for each department. 
 &lt;li&gt;In a second CTE, use &lt;code&gt;ROW_NUMBER()&lt;/code&gt; to number prices from lowest to highest within each department, and use &lt;code&gt;COUNT()&lt;/code&gt; as a window function to get the number of prices in that department.&lt;/li&gt;
 &lt;li&gt;Select the middle row for odd-sized groups, or the two middle rows for even-sized groups. Use &lt;code&gt;AVG&lt;/code&gt; to combine the selected value(s) for each department.&lt;/li&gt;
 &lt;li&gt;Consider how to handle missing or zero &lt;code&gt;built_area&lt;/code&gt; values if they occur in the data.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</description>
+    </item>
+    
+    <item>
+      <title>Subqueries and CTEs</title>
+      <link>/courses/bdalbert/tutorials/subqueries/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>/courses/bdalbert/tutorials/subqueries/</guid>
+      <description>
+&lt;script src=&#34;/rmarkdown-libs/header-attrs/header-attrs.js&#34;&gt;&lt;/script&gt;
+
+
+&lt;p&gt;&lt;link rel=&#34;stylesheet&#34; href=&#34;/styles/course.css&#34;&gt;
+&lt;link rel=&#34;stylesheet&#34; href=&#34;/styles/cloud-computing.css&#34;&gt;
+&lt;link rel=&#34;stylesheet&#34; href=&#34;/styles/cloud-computing.css&#34;&gt;&lt;/p&gt;
+&lt;div id=&#34;subqueries&#34; class=&#34;section level1&#34; number=&#34;1&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;1&lt;/span&gt; Subqueries&lt;/h1&gt;
+&lt;p&gt;A subquery is a query contained within another SQL statement; the latter is referred to as
+the containing statement.
+The containing statement can be another query or an INSERT, DELETE, or UPDATE statement.&lt;/p&gt;
+&lt;p&gt;A subquery is always enclosed in parentheses, and it is usually executed before the containing
+statement.
+Like any other query, a subquery always returns a table. The number of rows and columns in the returned
+table affects how the result of the subquery can be used.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;SELECT dept_code, dept_name
+FROM department
+WHERE reg_code &amp;lt;&amp;gt; 
+    (SELECT reg_code
+     FROM region
+     WHERE reg_name = &amp;#39;Île-de-France&amp;#39; )&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In the previous example, the subquery returns only one row and one column.
+This is known as a &lt;strong&gt;scalar subquery&lt;/strong&gt; and can appear on either side of a condition using the operators
+&lt;code&gt;=&lt;/code&gt;, &lt;code&gt;&amp;lt;&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;&lt;/code&gt;, &lt;code&gt;&amp;gt;&lt;/code&gt;, &lt;code&gt;&amp;lt;=&lt;/code&gt;, &lt;code&gt;&amp;gt;=&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the city name, department name, and region name for &lt;strong&gt;all&lt;/strong&gt; properties
+that have the maximum built area.&lt;/p&gt;
+&lt;p&gt;If you use these operators with subqueries that return more than one row or column, you get an error,
+as in the following example:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;SELECT dept_code, dept_name
+FROM department
+WHERE reg_code =
+    (SELECT reg_code
+     FROM region
+     WHERE reg_name &amp;lt;&amp;gt; &amp;#39;Île-de-France&amp;#39; )&lt;/code&gt;&lt;/pre&gt;
+&lt;div id=&#34;multiple-row-single-column-subqueries&#34; class=&#34;section level2&#34; number=&#34;1.1&#34;&gt;
+&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;1.1&lt;/span&gt; Multiple-row, single-column subqueries&lt;/h2&gt;
+&lt;p&gt;If the subquery returns more than one row and a single column, four operations are useful:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;IN: check whether a value is within a set of values;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;NOT IN: check whether a value is not within a set of values;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;ALL: allows you to compare a single value with all values in a set.
+A condition using ALL evaluates to TRUE if all comparisons are TRUE.
+It is used in conjunction with comparison operators (e.g., = ALL, &amp;gt; ALL, …)&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;ANY: allows you to compare a single value with the values in a set.
+Unlike ALL, a condition using ANY evaluates to TRUE if any of the comparisons is TRUE.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Try using IN instead of &lt;code&gt;=&lt;/code&gt; to rewrite the last query that produced an error.&lt;/p&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the names of &lt;strong&gt;all&lt;/strong&gt; regions with the fewest departments.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div id=&#34;multicolumn-subqueries&#34; class=&#34;section level2&#34; number=&#34;1.2&#34;&gt;
+&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;1.2&lt;/span&gt; Multicolumn subqueries&lt;/h2&gt;
+&lt;p&gt;Multicolumn subqueries return tables with multiple columns.
+The following example returns the distinct property types and numbers of main rooms
+for properties with a built area of less than 1,000 square meters that have the same values
+of (property_type, num_main_rooms) as properties with a built area of at least 1,000
+square meters.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;SELECT DISTINCT property_type, num_main_rooms 
+FROM property
+WHERE built_area &amp;lt; 1000 
+    AND (property_type, num_main_rooms) IN (
+        SELECT property_type, num_main_rooms
+        FROM property
+        WHERE built_area &amp;gt;= 1000
+);&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns cities outside department 75 (Paris)
+that have at least one transaction with exactly the same property value and transaction date as a transaction in Paris.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div id=&#34;subqueries-as-data-sources&#34; class=&#34;section level2&#34; number=&#34;1.3&#34;&gt;
+&lt;h2&gt;&lt;span class=&#34;header-section-number&#34;&gt;1.3&lt;/span&gt; Subqueries as data sources&lt;/h2&gt;
+&lt;p&gt;So far, we have seen examples of subqueries used in the WHERE clause.
+Since a subquery returns a table, it can also be used in the FROM clause.
+In this case, the subquery must be given a name (or alias).&lt;/p&gt;
+&lt;p&gt;Here is an example.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;SELECT city_name, avg_built_area
+FROM (
+    SELECT c.city_name,
+           AVG(p.built_area) AS avg_built_area
+    FROM property p
+    JOIN street s USING (street_id)
+    JOIN city c USING (city_id)
+    GROUP BY c.city_name
+) AS city_averages
+WHERE avg_built_area &amp;gt; 100;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;We are now ready to write the query that filters out houses with a very high price per square meter.&lt;/p&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query that returns the price per square meter for each property that is a house.
+Order the result by price in descending order.
+Use the ROUND function to round the price to the nearest whole number.
+Keep only houses with a price per square meter of 15,000 or less.&lt;/p&gt;
+&lt;p&gt;👉 &lt;strong&gt;Exercise.&lt;/strong&gt; Write a query to find sales whose property value is greater than the average sales value for that property type.&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;common-table-expressions&#34; class=&#34;section level1&#34; number=&#34;2&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;2&lt;/span&gt; Common Table Expressions&lt;/h1&gt;
+&lt;p&gt;A &lt;strong&gt;common table expression (CTE)&lt;/strong&gt; defines a temporary result set from a subquery that can be used within the main query.
+CTEs were introduced in the SQL:1999 standard. They are useful for breaking a complex query into smaller, named building blocks.&lt;/p&gt;
+&lt;p&gt;The following query returns the properties involved in at least one sale (&lt;code&gt;Vente&lt;/code&gt;) or exchange (&lt;code&gt;Echange&lt;/code&gt;) transaction, but not both.&lt;/p&gt;
+&lt;p&gt;The query first uses &lt;code&gt;WITH&lt;/code&gt; to define &lt;code&gt;sale_and_exchange&lt;/code&gt; as the result of the query following &lt;code&gt;AS&lt;/code&gt;. The main query then uses this CTE.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;WITH sale_and_exchange  AS (
+    SELECT DISTINCT property_id
+    FROM sales_transaction
+    WHERE transaction_type = &amp;#39;Vente&amp;#39;
+    INTERSECT 
+    SELECT DISTINCT property_id
+    FROM sales_transaction
+    WHERE transaction_type = &amp;#39;Echange&amp;#39;
+)
+SELECT DISTINCT property_id
+FROM sales_transaction
+WHERE transaction_type IN (&amp;#39;Vente&amp;#39;, &amp;#39;Echange&amp;#39;)
+EXCEPT
+SELECT DISTINCT property_id
+FROM sale_and_exchange&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also define multiple CTEs in one &lt;code&gt;WITH&lt;/code&gt; clause. The following example defines:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;code&gt;sale&lt;/code&gt;, which contains all properties involved in at least one sale transaction;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;code&gt;exchange&lt;/code&gt;, which contains all properties involved in at least one exchange transaction.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Write &lt;code&gt;WITH&lt;/code&gt; only once, separating the CTE definitions with commas:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;WITH sale  AS (
+    SELECT DISTINCT property_id
+    FROM sales_transaction
+    WHERE transaction_type = &amp;#39;Vente&amp;#39;
+),
+exchange AS (
+    SELECT DISTINCT property_id
+    FROM sales_transaction
+    WHERE transaction_type = &amp;#39;Echange&amp;#39;
+)
+SELECT DISTINCT property_id
+FROM sales_transaction
+WHERE transaction_type IN (&amp;#39;Vente&amp;#39;, &amp;#39;Echange&amp;#39;)
+EXCEPT (
+SELECT DISTINCT property_id
+FROM sale
+INTERSECT
+SELECT DISTINCT property_id
+FROM exchange
+)&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Use the following exercises to practice building queries from CTEs.&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercise&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-1&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 2.1  &lt;/strong&gt;&lt;/span&gt;
+Find the 10 cities with the most transactions in December 2025. Use a CTE to make the query easier to read.&lt;/p&gt;
+&lt;p&gt;Suggested steps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;In a CTE, select the transaction and property identifiers for transactions dated on or after December 1, 2025, and before January 1, 2026.&lt;/li&gt;
+&lt;li&gt;In the main query, join that CTE to the property, street, and city tables to identify each transaction’s city.&lt;/li&gt;
+&lt;li&gt;Group by city, count the transactions, then sort by that count in descending order and return the first 10 cities.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercise&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-2&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 2.2  &lt;/strong&gt;&lt;/span&gt;
+Write a query that counts, for each region, the transactions whose property value is above that region’s average property value. Use two CTEs.&lt;/p&gt;
+&lt;p&gt;Suggested steps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;In the first CTE, join transactions through property, street, and city to department and region; keep each transaction’s ID, value, region code, and region name.&lt;/li&gt;
+&lt;li&gt;In the second CTE, group the first CTE by region code and calculate the average property value for each region.&lt;/li&gt;
+&lt;li&gt;Join the CTEs on region code, filter to transactions whose value is greater than the regional average, and count them by region.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercise&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-3&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 2.3  &lt;/strong&gt;&lt;/span&gt;
+For each department, find the number of main rooms that occurs most often among its properties, and report how many properties have that room count. If there is a tie, return every tied room count. Use two CTEs.&lt;/p&gt;
+&lt;p&gt;Suggested steps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Join properties to the department table through street and city.&lt;/li&gt;
+&lt;li&gt;In the first CTE, group by department and number of main rooms, and count the properties in each group.&lt;/li&gt;
+&lt;li&gt;In the second CTE, find the largest group count for each department.&lt;/li&gt;
+&lt;li&gt;Join the CTEs by department and keep the room-count groups whose property count equals that maximum.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercise&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-4&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 2.4  &lt;/strong&gt;&lt;/span&gt;
+Modify the previous query so that its selected room count is displayed as one of these labels: &lt;code&gt;2 rooms&lt;/code&gt;, &lt;code&gt;3 rooms&lt;/code&gt;, &lt;code&gt;4 rooms&lt;/code&gt;, or &lt;code&gt;5 rooms or more&lt;/code&gt;. Preserve the department and property count, and keep the previous query’s most-frequent-room-count logic.&lt;/p&gt;
+&lt;p&gt;Suggested steps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Keep the two CTEs and the maximum-count filter from the previous query.&lt;/li&gt;
+&lt;li&gt;In the final &lt;code&gt;SELECT&lt;/code&gt;, use &lt;code&gt;CASE&lt;/code&gt; to map 2, 3, and 4 rooms to their labels; map all remaining room counts to &lt;code&gt;5 rooms or more&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;Give the &lt;code&gt;CASE&lt;/code&gt; expression a clear column alias and retain the property count.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;/div&gt;
 &lt;/div&gt;
