@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en-us">
+
+<head>
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="generator" content="Source Themes Academic 4.8.0">
+
+  
+
+  
+  
+  
+  
+  
+    
+    
+    
+  
+  
+
+  <meta name="author" content="Gianluca Quercini">
+
+  
+  
+  
+    
+  
+  <meta name="description" content="Spark Structured Streaming">
+
+  
+  <link rel="alternate" hreflang="en-us" href="/courses/bigdata-exed/spark-structured-streaming/">
+
+  
+
+
+  
+  
+  
+  <meta name="theme-color" content="rgb(0, 136, 204)">
+  
+
+  
+  
+  
+  <script src="/js/mathjax-config.js"></script>
+  
+
+
+  
+  
+  
+  
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.12.0-1/css/all.min.css" integrity="sha256-4w9DunooKSr3MFXHXWyFER38WmPdm361bQS/2KUWZbU=" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.css" integrity="sha256-Vzbj7sDDS/woiFS3uNKo8eIuni59rjyNGtXfstRzStA=" crossorigin="anonymous">
+
+    
+    
+    
+      
+    
+    
+      
+      
+        
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/styles/github.min.css" crossorigin="anonymous" title="hl-light">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/styles/dracula.min.css" crossorigin="anonymous" title="hl-dark" disabled>
+        
+      
+    
+
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.5.1/leaflet.css" integrity="sha256-SHMGCYmST46SoyGgo4YR/9AlK1vf3ff84Aq9yK4hdqM=" crossorigin="anonymous">
+    
+
+    
+
+    
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.1.2/lazysizes.min.js" integrity="sha256-Md1qLToewPeKjfAHU1zyPwOutccPAm5tahnaw7Osw0A=" crossorigin="anonymous" async></script>
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+    
+      
+
+      
+      
+
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" integrity="" crossorigin="anonymous" async></script>
+      
+    
+      
+
+      
+      
+
+      
+    
+
+  
+
+  
+  
+  
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat:400,700%7CRoboto:400,400italic,700%7CRoboto+Mono&display=swap">
+  
+
+  
+  
+  
+  
+  <link rel="stylesheet" href="/css/academic.css">
+
+  
+
+
+
+
+  
+
+
+  
+
+  <link rel="manifest" href="/index.webmanifest">
+  <link rel="icon" type="image/png" href="/images/icon_hu68b06f59cdf252d86e7129a31e131766_426695_32x32_fill_lanczos_center_3.png">
+  <link rel="apple-touch-icon" type="image/png" href="/images/icon_hu68b06f59cdf252d86e7129a31e131766_426695_192x192_fill_lanczos_center_3.png">
+
+  <link rel="canonical" href="/courses/bigdata-exed/spark-structured-streaming/">
+
+  
+  
+  
+  
+  
+    
+    
+  
+  
+  <meta property="twitter:card" content="summary">
+  
+  <meta property="og:site_name" content="Gianluca Quercini">
+  <meta property="og:url" content="/courses/bigdata-exed/spark-structured-streaming/">
+  <meta property="og:title" content="Spark Structured Streaming | Gianluca Quercini">
+  <meta property="og:description" content="Spark Structured Streaming"><meta property="og:image" content="img/map[gravatar:%!s(bool=true) shape:circle]">
+  <meta property="twitter:image" content="img/map[gravatar:%!s(bool=true) shape:circle]"><meta property="og:locale" content="en-us">
+  
+    
+    
+  
+
+  
+
+
+
+  
+
+
+  
+
+
+  
+
+
+
+
+
+  <title>Spark Structured Streaming | Gianluca Quercini</title>
+
+</head>
+
+<body id="top" data-spy="scroll" data-offset="70" data-target="#TableOfContents" >
+
+  <aside class="search-results" id="search">
+  <div class="container">
+    <section class="search-header">
+
+      <div class="row no-gutters justify-content-between mb-3">
+        <div class="col-6">
+          <h1>Search</h1>
+        </div>
+        <div class="col-6 col-search-close">
+          <a class="js-search" href="#"><i class="fas fa-times-circle text-muted" aria-hidden="true"></i></a>
+        </div>
+      </div>
+
+      <div id="search-box">
+        
+        
+        
+      </div>
+
+    </section>
+    <section class="section-search-results">
+
+      <div id="search-hits">
+        
+      </div>
+
+    </section>
+  </div>
+</aside>
+
+
+  
+
+
+
+
+
+
+
+<nav class="navbar navbar-expand-lg navbar-light compensate-for-scrollbar" id="navbar-main">
+  <div class="container">
+
+    
+    <div class="d-none d-lg-inline-flex">
+      <a class="navbar-brand" href="/">Gianluca Quercini</a>
+    </div>
+    
+
+    
+    <button type="button" class="navbar-toggler" data-toggle="collapse"
+            data-target="#navbar-content" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
+    <span><i class="fas fa-bars"></i></span>
+    </button>
+    
+
+    
+    <div class="navbar-brand-mobile-wrapper d-inline-flex d-lg-none">
+      <a class="navbar-brand" href="/">Gianluca Quercini</a>
+    </div>
+    
+
+    
+    
+    <div class="navbar-collapse main-menu-item collapse justify-content-start" id="navbar-content">
+
+      
+      <ul class="navbar-nav d-md-inline-flex">
+        
+
+        
+
+        
+        
+        
+          
+        
+
+        
+        
+        
+        
+        
+        
+          
+          
+          
+            
+          
+          
+        
+
+        <li class="nav-item">
+          <a class="nav-link " href="/#about"><span>Home</span></a>
+        </li>
+
+        
+        
+
+        
+
+        
+        
+        
+          
+        
+
+        
+        
+        
+        
+        
+        
+          
+          
+          
+            
+          
+          
+        
+
+        <li class="nav-item">
+          <a class="nav-link " href="/#experience"><span>Experience</span></a>
+        </li>
+
+        
+        
+
+        
+
+        
+        
+        
+          
+        
+
+        
+        
+        
+        
+        
+        
+          
+          
+          
+            
+          
+          
+        
+
+        <li class="nav-item">
+          <a class="nav-link " href="/#teaching"><span>Teaching</span></a>
+        </li>
+
+        
+        
+
+        
+
+        
+        
+        
+          
+        
+
+        
+        
+        
+        
+        
+        
+          
+          
+          
+            
+          
+          
+        
+
+        <li class="nav-item">
+          <a class="nav-link " href="/#publications"><span>Publications</span></a>
+        </li>
+
+        
+        
+
+        
+
+        
+        
+        
+          
+        
+
+        
+        
+        
+        
+        
+        
+          
+          
+          
+            
+          
+          
+        
+
+        <li class="nav-item">
+          <a class="nav-link " href="/#contact"><span>Contact</span></a>
+        </li>
+
+        
+        
+
+      
+
+        
+      </ul>
+    </div>
+
+    <ul class="nav-icons navbar-nav flex-row ml-auto d-flex pl-md-2">
+      
+
+      
+
+      
+
+    </ul>
+
+  </div>
+</nav>
+
+
+  
+
+  
+
+<div class="container-fluid docs">
+  <div class="row flex-xl-nowrap">
+    <div class="col-12 col-md-3 col-xl-2 docs-sidebar">
+      
+
+
+<script src="/js/toggle-menu.js"></script>
+
+
+
+
+
+
+
+  
+    
+  
+
+
+
+
+<form class="docs-search d-flex align-items-center">
+  <button class="btn docs-toggle d-md-none p-0 mr-3" type="button" data-toggle="collapse" data-target="#docs-nav" aria-controls="docs-nav" aria-expanded="false" aria-label="Toggle section navigation">
+    <span><i class="fas fa-bars"></i></span>
+  </button>
+
+  
+</form>
+
+<nav class="collapse docs-links" id="docs-nav">
+  
+
+  
+  
+  
+  
+  <div class="docs-toc-item">
+
+    <a onclick=open_menu_on_click(this) id="labs" class="docs-toc-link" href="/courses/bigdata-exed/spark-sql/">Labs</a>
+    
+    <div id="labs-ddowncontent" class="labs-ddowncontent ddowncontent">
+    <ul class="nav docs-sidenav">
+      
+      
+      <li class="labs">
+        <a href="/courses/bigdata-exed/spark-sql/">Spark Structured API</a>
+      </li>
+      
+      
+      <li class="labs">
+        <a href="/courses/bigdata-exed/spark-mllib/">Spark MLlib</a>
+      </li>
+      
+      <script>open_menu_on_load("labs".concat("-ddowncontent"))</script>
+      <li class="active labs">
+        <a href="/courses/bigdata-exed/spark-structured-streaming/">Spark Structured Streaming</a>
+      </li>
+      
+    </ul>
+    </div>
+    
+    
+
+  </div>
+  
+  
+</nav>
+
+    </div>
+
+    
+
+    <main class="col-12 col-md-9 col-xl-8 py-md-3 pl-md-5 docs-content" role="main">
+
+      <article class="article">
+
+        <div class="docs-article-container">
+          <div class="heading">Les architectures Big Data de traitement massif</div>
+          <h1>Spark Structured Streaming</h1>
+          <hr>
+          <div class="logo">
+            
+            </div>
+
+          <div class="article-style">
+            
+<script src="/rmarkdown-libs/header-attrs/header-attrs.js"></script>
+
+
+<p><link rel="stylesheet" href="/styles/course.css">
+<link rel="stylesheet" href="/styles/cloud-computing.css"></p>
+<!-- Le groupe auquel appartiennent les utilisateurs du cluster-->
+<!-- Les comptes utilisateur sont numérotés de la limite inférieure à la limite supérieure-->
+<!-- ############ FIN DES MODIFICATIONS ############ -->
+<div id="introduction" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Introduction</h1>
+<p>L’objectif de ce tutoriel est d’apprendre à analyser les flux de données avec l’API Spark Structured Streaming.</p>
+<div class="infobox warning">
+<p><strong>Documentation</strong></p>
+<p>Pour répondre aux questions et effectuer les exercices, vous pouvez consulter les
+documentations suivantes :</p>
+<ul>
+<li><p>Le <a href="https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html" target="_blank">guide de programmation Structured Streaming</a>.</p></li>
+<li><p>La <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/index.html" target="_blank">référence de l’API Spark SQL</a>.</p></li>
+</ul>
+</div>
+</div>
+<div id="première-activité" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Première activité</h1>
+<ul>
+<li>Copiez le fichier <code>warmup.py</code> dans votre répertoire personnel en tapant la commande suivante :</li>
+</ul>
+<div align="center">
+<p><code>cp ~cpu_quercini/structured_streaming/warmup.py .</code></p>
+</div>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-1" class="exercise"><strong>Exercise 2.1  </strong></span></p>
+<p><strong>Lisez le code et répondez aux questions suivantes.</strong></p>
+<ol style="list-style-type: decimal">
+<li><p>D’où ce programme obtient-il son entrée ?</p></li>
+<li><p>Quel type d’objet la variable <code>lines</code> contient-elle (instruction à <strong>Ligne 28</strong>)?</p></li>
+<li><p>Où ce programme écrit-il sa sortie ?</p></li>
+<li><p>Quelle est la sortie de ce programme ?</p></li>
+<li><p>À quoi est destinée l’option <code>checkpointLocation</code> ?</p></li>
+<li><p>Que fait l’instruction <code>streamingQuery.awaitTermination()</code> ?</p></li>
+</ol>
+</div>
+</div>
+<p>Vous pouvez maintenant vérifier vos réponses aux questions précédentes en <strong>exécutant le programme</strong>.</p>
+<div class="infobox activitybox">
+<p><strong>Activité</strong></p>
+<ol style="list-style-type: decimal">
+<li>Créez un répertoire de point de contrôle pour le premier exercice (par exemple, <code>checkpoint_dir</code>) sous votre répertoire personnel
+<code>hdfs://sar01:9000/dga26m/dga26m_X</code> <strong>dans HDFS</strong>. La commande pour le faire est la suivante :</li>
+</ol>
+<div align="center">
+<p><code>hdfs dfs -mkdir hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir</code></p>
+</div>
+<ol start="2" style="list-style-type: decimal">
+<li><p><strong>Complétez la ligne 21</strong> du fichier <code>warmup.py</code>. Choisissez un numéro de port dans l’intervalle [49152, 65535].</p></li>
+<li><p><strong>Complétez la ligne 25</strong> du fichier <code>warmup.py</code>. Écrivez le chemin vers l’emplacement du point de contrôle que vous avez créé à l’étape 1.</p></li>
+<li><p>Ouvrez une nouvelle fenêtre de terminal</p></li>
+<li><p>Dans la nouvelle fenêtre de terminal, démarrez un <strong>serveur netcat</strong>.
+Utilisez la commande suivante. Remplacez <code>[port_number]</code> par le numéro de port que vous avez choisi à l’étape 2. <strong>La commande restera bloquée en attente d’entrée. C’est normal.</strong></p></li>
+</ol>
+<div align="center">
+<p><code>nc -lk [port_number]</code></p>
+</div>
+<ol start="6" style="list-style-type: decimal">
+<li>Dans l’ancienne fenêtre de terminal, exécutez le programme Spark avec <code>spark-submit</code>. <strong>Attendez jusqu’à ce que Spark affiche le contenu du premier micro-batch</strong>.
+<strong>En cas d’erreur du programme, supprimez tous les fichiers générés dans l’emplacement du point de contrôle avec la commande suivante et redémarrez le programme Spark.</strong></li>
+</ol>
+<div align="center">
+<p><code>hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*</code></p>
+</div>
+<ol start="7" style="list-style-type: decimal">
+<li>Dans la fenêtre de terminal où le serveur netcat s’exécute, écrivez quelques lignes de texte.
+Regardez le terminal où le programme Spark s’exécute et observez la sortie.</li>
+</ol>
+</div>
+<div class="infobox warning">
+<p><strong>Arrêter le programme</strong></p>
+<ul>
+<li><p>Lorsque vous avez terminé vos expériences, vous pouvez arrêter le programme Spark en tapant simplement CTRL-C dans le terminal où Spark s’exécute.</p></li>
+<li><p>Supprimez tous les fichiers du répertoire de point de contrôle.</p></li>
+</ul>
+<div align="center">
+<p><code>hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*</code></p>
+</div>
+<ul>
+<li><strong>N’arrêtez pas le serveur netcat</strong>, vous en aurez besoin dans l’exercice suivant.</li>
+</ul>
+</div>
+</div>
+<div id="déclencheurs" class="section level1" number="3">
+<h1><span class="header-section-number">3</span> Déclencheurs</h1>
+<p>Dans un programme Structured Streaming, il est possible de définir un type de déclencheur (trigger)
+qui détermine à quel moment le programme interroge la source afin de récupérer et de traiter les nouvelles données disponibles.</p>
+<p>En lisant le <a href="https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html" target="_blank">guide de programmation Structured Streaming</a>,
+répondez aux questions suivantes.</p>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-2" class="exercise"><strong>Exercise 3.1  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Quel est le type de déclencheur dans le programme précédent ?</p></li>
+<li><p>Modifiez le code du programme précédent pour définir le
+type de déclencheur <code>Fixed interval micro-batches</code>. Définissez un intervalle de 10 secondes.</p></li>
+<li><p>Exécutez le programme. Écrivez de nombreuses lignes d’affilée sur le serveur netcat. Comment le comportement de ce programme diffère-t-il d’avant ?</p></li>
+</ol>
+</div>
+</div>
+</div>
+<div id="emplacement-du-point-de-contrôle-et-mode-de-sortie" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> Emplacement du point de contrôle et mode de sortie</h1>
+<p>Nous allons maintenant voir l’impact de l’emplacement du point de contrôle et des modes de sortie sur une requête de streaming.</p>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-3" class="exercise"><strong>Exercise 4.1  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Consultez à nouveau le <a href="https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html" target="_blank">guide de programmation Structured Streaming</a>,
+et vérifiez les options du mode de sortie.</p></li>
+<li><p>Quel est le mode de sortie du programme précédent ?</p></li>
+</ol>
+</div>
+</div>
+<p>Vous allez maintenant développer un programme permettant de compter le nombre d’occurrences de chaque
+mot lu depuis une source de données.
+Avant de commencer, réalisez les étapes proposées dans l’activité suivante.</p>
+<div class="infobox activitybox">
+<p><strong>Activité</strong></p>
+<ul>
+<li>Créez une copie du fichier <code>warmup.py</code> et renommez-le en <code>wordcount.py</code> en tapant la
+commande suivante :</li>
+</ul>
+<div align="center">
+<p><code>cp warmup.py wordcount.py</code></p>
+</div>
+<ul>
+<li>Supprimez tous les fichiers de l’emplacement du point de contrôle en tapant la commande suivante :</li>
+</ul>
+<div align="center">
+<p><code>hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*</code></p>
+</div>
+</div>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-4" class="exercise"><strong>Exercise 4.2  </strong></span></p>
+<p>Avant de coder le programme, vous devriez d’abord répondre aux questions suivantes :</p>
+<ol style="list-style-type: decimal">
+<li><p>Examinez la sortie d’un batch obtenue lors des exécutions précédentes des programmes Spark. Combien de colonnes comporte le DataFrame affiché et quels sont leurs noms ?</p></li>
+<li><p>Quelles opérations faut-il effectuer pour calculer le nombre d’occurrences de chaque mot d’un batch à l’autre ? Sans tenir compte pour l’instant de la syntaxe des fonctions, décrivez simplement les opérations nécessaires de manière abstraite.</p></li>
+<li><p>Consultez le <a href="https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html" target="_blank">guide de programmation Structured Streaming</a>.
+Quel mode de sortie ne pouvez-vous pas utiliser ? Pourquoi ?</p></li>
+</ol>
+</div>
+</div>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-5" class="exercise"><strong>Exercise 4.3  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Ajoutez au fichier <code>wordcount.py</code> les instructions pour compter le nombre d’occurrences de chaque mot dans
+le flux. Où allez-vous ajouter les nouvelles instructions ?</p></li>
+<li><p>En vous basant sur la réponse aux exercices précédents, définissez le mode de sortie approprié. Vous avez deux choix.
+Essayez l’un d’entre eux.</p></li>
+<li><p>Assurez-vous que le serveur netcat est toujours en cours d’exécution.</p></li>
+<li><p>Exécutez le programme avec <code>spark-submit</code>. Dans le terminal netcat, écrivez quelques lignes et observez la sortie du
+programme Spark.</p></li>
+<li><p>Arrêtez le programme Spark et exécutez-le à nouveau sans modifications et surtout sans supprimer l’emplacement de checkpoint.</p></li>
+<li><p>Écrivez quelques lignes dans le terminal netcat et observez la sortie du programme Spark.
+Que se passe-t-il ?</p></li>
+</ol>
+</div>
+</div>
+<p>Afin de vérifier le bon fonctionnement du mécanisme de checkpointing, nous devons utiliser une source de données qui garantit la reprise de la lecture à partir du dernier offset traité.</p>
+<p>Pour cela, nous pouvons utiliser un répertoire dans lequel de nouveaux fichiers texte sont
+déposés au fur et à mesure de leur arrivée.
+Spark surveille alors ce répertoire et traite les fichiers détectés comme une source de données en continu (streaming).</p>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-6" class="exercise"><strong>Exercise 4.4  </strong></span>
+1. Créez un répertoire sur HDFS destiné à recevoir des fichiers texte. Ce répertoire constituera notre source de données.</p>
+<ol start="2" style="list-style-type: decimal">
+<li><p>Modifiez le code afin que Spark lise les fichiers texte déposés dans ce répertoire. Pour cela, vous pourrez utiliser l’une des fonctions présentées dans la <a href="https://spark.apache.org/docs/latest/api/python/reference/pyspark.ss/io.html" target="_blank">documentation PySpark</a>.</p></li>
+<li><p>Exécutez le programme. Celui-ci doit démarrer sans erreur et rester en attente de l’arrivée de nouveaux fichiers.</p></li>
+<li><p>Dans le terminal où netcat était exécuté, arrêtez le processus. Générez ensuite de nouveaux fichiers texte dans le répertoire HDFS source à l’aide de la commande suivante :</p></li>
+</ol>
+<p><code>echo "votre texte" | hdfs dfs -put - &lt;chemin vers la source&gt;/&lt;nom du fichier.txt&gt;</code></p>
+<ol start="5" style="list-style-type: decimal">
+<li><p>Vérifiez que le programme Spark affiche bien les résultats correspondant aux fichiers déposés dans le répertoire source.</p></li>
+<li><p>Déposez de nouveaux fichiers dans le répertoire et observez les résultats produits par Spark.</p></li>
+<li><p>Arrêtez le programme, puis relancez-le. Déposez à nouveau des fichiers dans le répertoire source et vérifiez que Spark reprend le traitement là où il s’était arrêté lors de la précédente exécution, grâce au mécanisme de checkpointing.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<div id="les-fenêtres-temporelles-dans-spark-structured-streaming" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> Les fenêtres temporelles dans Spark Structured Streaming</h1>
+<div class="infobox warning">
+<p><strong>Actions importantes à effectuer !</strong></p>
+<p>Supprimez tous les fichiers du répertoire de point de contrôle et tous les fichiers générés dans la source.</p>
+</div>
+<p>Nous allons maintenant découvrir comment effectuer des agrégations sur une fenêtre glissante basée sur le temps d’événement.</p>
+<p>Une <strong>source de données</strong> donnée génère deux mots chaque seconde pendant une certaine durée.
+Chaque mot est accompagné d’un horodatage qui indique le moment exact où le mot est
+généré.
+Cet horodatage est le <strong>temps d’événement</strong>.</p>
+<p>Après avoir généré un mot, la source de données enregistre le mot et son horodatage dans
+un fichier CSV dans un répertoire sur HDFS.
+Pour plus de commodité, nous appellerons ce répertoire le <strong>répertoire source</strong>.</p>
+<p>À tout moment, la source contient zéro ou plusieurs fichiers CSV,
+où chaque fichier ne contient exactement qu’une seule ligne au format
+<code>mot,horodatage</code> (sans espace avant ni après la virgule).</p>
+<div class="infobox activitybox">
+<p><strong>Activité</strong></p>
+<ol style="list-style-type: decimal">
+<li>Copiez dans votre répertoire personnel le fichier <code>tempws_gen.py</code> (la source de données) en tapant la commande suivante :
+le générateur de données que vous trouvez au chemin suivant</li>
+</ol>
+<div align="center">
+<p><code>cp ~cpu_quercini/structured_streaming/tempws_gen.py .</code></p>
+</div>
+<ol start="2" style="list-style-type: decimal">
+<li>Copiez dans votre répertoire personnel le fichier <code>win_events.py</code> en tapant la commande suivante :</li>
+</ol>
+<div align="center">
+<p><code>cp ~cpu_quercini/structured_streaming/win_events.py .</code></p>
+</div>
+</div>
+<p>Vous devez maintenant compléter le code du fichier <code>win_events.py</code>.</p>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-7" class="exercise"><strong>Exercise 5.1  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Ouvrez le fichier <code>win_events.py</code>.</p></li>
+<li><p><strong>Complétez la ligne 19.</strong> Spécifiez le chemin vers le répertoire source que vous avez créé dans l’activité précédente.</p></li>
+<li><p><strong>Complétez la ligne 31.</strong> Écrivez la requête pour compter le nombre d’occurrences de chaque mot dans une fenêtre de 10 secondes qui glisse toutes les 5 secondes.
+Consultez la <a href="https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#window-operations-on-event-time" target="_blank">documentation</a> pour apprendre comment
+le faire.</p></li>
+<li><p><strong>Complétez la ligne 34.</strong> Spécifiez le chemin vers le répertoire de point de contrôle.</p></li>
+<li><p><strong>Complétez la ligne 40.</strong> Écrivez le code pour écrire la sortie de la requête de streaming sur la console.</p>
+<ul>
+<li>Utilisez des déclencheurs de 5 secondes.</li>
+<li>Utilisez le mode de sortie <code>update</code>.</li>
+<li>N’oubliez pas de spécifier l’emplacement du répertoire de point de contrôle.</li>
+</ul></li>
+<li><p>Exécutez <code>win_events.py</code> avec <code>spark-submit</code>.</p>
+<ul>
+<li>Si vous recevez des erreurs, arrêtez le programme. Corrigez les erreurs dans le code puis réexécutez le programme.</li>
+<li>S’il n’y a pas d’erreur, le programme devrait rester bloqué en attente d’entrée. Laissez le programme attendre et passez à l’exercice suivant.</li>
+</ul></li>
+</ol>
+</div>
+</div>
+<p>Nous testons maintenant le programme Spark.</p>
+<div class="infobox activitybox">
+<p><strong>Activité</strong></p>
+<ol style="list-style-type: decimal">
+<li><p>Lancez le programme Spark.</p></li>
+<li><p>Ouvrez une nouvelle fenêtre de terminal. N’oubliez pas de saisir la commande <code>module load hadoop/3.4.0/none-none</code>.</p></li>
+<li><p>Créez un environnement virtuel Python à l’aide de la commande suivante :</p></li>
+</ol>
+<div align="center">
+<p><code>python3 -m venv .venv</code></p>
+</div>
+<ol start="4" style="list-style-type: decimal">
+<li>Activez l’environnement virtuel à l’aide de la commande suivante :</li>
+</ol>
+<div align="center">
+<p><code>source .venv/bin/activate</code></p>
+</div>
+<ol start="5" style="list-style-type: decimal">
+<li>Installez le module <code>hdfs</code> à l’aide de la commande suivante. Le module sera utilisé par le programme générateur de données.
+La commande pourrait afficher des erreurs, elles ne devraient pas être bloquantes pour la suite
+de l’activité.</li>
+</ol>
+<div align="center">
+<p><code>pip install hdfs</code></p>
+</div>
+<ol start="6" style="list-style-type: decimal">
+<li>Exécutez le programme générateur de données en tapant la commande suivante (<strong>n’oubliez pas de remplacer X par votre numéro de compte !</strong>) :</li>
+</ol>
+<div align="center">
+<p><code>python3 tempws_gen.py -s hdfs://sar01:9000/dga26m/dga26m_X/source_dir -u dga26m_X</code></p>
+</div>
+<ol start="7" style="list-style-type: decimal">
+<li><p>Après avoir lancé le générateur de données, les mots générés s’affichent dans le terminal, vous devriez
+commencer à voir une sortie dans la fenêtre de terminal où vous avez lancé le programme Spark.</p></li>
+<li><p>Si vous devez réexécuter le programme Spark et le générateur de données, assurez-vous de <strong>supprimer tous les fichiers du
+répertoire de point de contrôle et du répertoire source</strong>.</p></li>
+</ol>
+</div>
+<p>Nous voulons maintenant analyser la sortie du programme.</p>
+<div class="infobox activitybox">
+<p><strong>Activité</strong></p>
+<ul>
+<li><p>Créez un nouveau dossier sur votre propre ordinateur (pas les ordinateurs du cluster) et ouvrez-le dans une nouvelle fenêtre Visual Studio Code.
+Pour plus de simplicité, appelons ce dossier <code>window_analysis</code>.</p></li>
+<li><p>Créez un environnement virtuel Python et installez <code>matplotlib</code>.</p></li>
+<li><p>Le script <code>tempws_gen.py</code> a généré un fichier <code>gen_words.csv</code> dans votre répertoire personnel du cluster.
+Ce fichier contient la liste de tous les mots générés avec les timestamps relatifs.</p></li>
+<li><p>Ouvrez <code>gen_words.csv</code> et copiez tout le contenu.</p></li>
+<li><p>Créez un nouveau fichier <code>gen_words.csv</code> sous <code>window_analysis</code> et collez le contenu que vous
+avez copié à l’étape précédente.</p></li>
+<li><p>Copiez le fichier <code>timeline_visualization.py</code> dans votre répertoire personnel du cluster en tapant la commande suivante :</p></li>
+</ul>
+<div align="center">
+<p><code>cp ~cpu_quercini/structured_streaming/timeline_visualization.py .</code></p>
+</div>
+<ul>
+<li><p>Ouvrez le fichier <code>timeline_visualization.py</code> et copiez tout son contenu.</p></li>
+<li><p>Créez un nouveau fichier <code>timeline_visualization.py</code> sous <code>window_analysis</code> et
+collez le contenu que vous avez copié à l’étape précédente.</p></li>
+<li><p>Dans la fenêtre Visual Studio Code où vous avez ouvert <code>window_analysis</code>, ouvrez un terminal et exécutez la commande suivante :
+<strong>ATTENTION.</strong> Si vous êtes sur macOS, vous devez taper <code>python3</code> au lieu de <code>python</code>.</p></li>
+</ul>
+<div align="center">
+<p><code>python timeline_visualization.py -i gen_words.csv -ft [first timestamp] -lt [last timestamp] -it 5 --slide 5</code></p>
+</div>
+<p>où :</p>
+<ul>
+<li><p><code>gen_words.csv</code> est le fichier que vous avez créé précédemment.</p></li>
+<li><p>Remplacez <code>first timestamp</code> par le timestamp de la limite gauche de la première fenêtre (regardez la sortie de votre programme Spark).</p></li>
+<li><p>Remplacez <code>last timestamp</code> par le timestamp de la limite droite de la dernière fenêtre (regardez la sortie de votre programme Spark).</p></li>
+<li><p>L’option <code>-it</code> est utilisée pour spécifier l’intervalle entre deux déclencheurs consécutifs.</p></li>
+<li><p>L’option <code>--slide</code> est utilisée pour spécifier la fréquence de glissement de la fenêtre.</p></li>
+</ul>
+<p>Le graphique affichera une ligne de grille à chaque déclencheur et une ligne bleue à chaque limite de fenêtre.</p>
+</div>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-8" class="exercise"><strong>Exercise 5.2  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Analysez la sortie de votre programme Spark et la chronologie des mots générés.</p></li>
+<li><p>Décrivez comment les comptages sont mis à jour par le programme Spark.</p></li>
+</ol>
+</div>
+</div>
+</div>
+<div id="données-tardives-et-watermarking" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Données tardives et watermarking</h1>
+<p>Nous allons maintenant apprendre comment Structured Streaming gère
+les données tardives dans les agrégations par fenêtre.</p>
+<div class="infobox warning">
+<p><strong>Supprimer les fichiers générés</strong></p>
+<ul>
+<li><p>Supprimez tous les fichiers du répertoire source.</p></li>
+<li><p>Supprimez tous les fichiers du répertoire de point de contrôle.</p></li>
+</ul>
+</div>
+<p>Le générateur de données <code>tempws_gen.py</code>
+peut générer un flux de mots, dont certains
+pourraient être écrits dans le répertoire <code>tempws</code> avec un certain
+délai. En d’autres termes, il y a un écart entre le temps d’événement (quand le mot est généré)
+et le temps de traitement (quand le mot est écrit dans le répertoire).</p>
+<div class="infobox warning">
+<p><strong>Bon à savoir</strong></p>
+<p>Pour générer des données avec un certain délai, vous pouvez utiliser la commande suivante (<strong>n’oubliez pas de remplacer le X par votre numéro de compte !</strong>) :</p>
+<div align="center">
+<p><code>python3 tempws_gen.py -s hdfs://sar01:9000/dga26m/dga26m_X/source_dir --delay 0.8</code></p>
+</div>
+<p>Dans la commande précédente, le 0.8 indique que la probabilité qu’un événement arrive avec un certain délai est de 80%.
+Le délai est entre 5 et 15 secondes.
+Vous pouvez ajuster ces valeurs en utilisant les options appropriées. Pour en savoir plus, tapez la commande suivante :</p>
+<div align="center">
+<p><code>python3 tempws_gen.py --help</code></p>
+</div>
+</div>
+<p>Spark utilise un mécanisme appelé <strong>watermarking</strong> pour spécifier le délai maximal qu’un événement peut prendre pour être
+compté. Si la différence entre l’heure d’arrivée et le temps d’événement
+est supérieure à un certain seuil (le watermark), les données tardives seront rejetées.</p>
+<div class="infobox exercisebox">
+<p><strong>Exercice</strong></p>
+
+<div class="exercise">
+<p><span id="exr:unnamed-chunk-9" class="exercise"><strong>Exercise 6.1  </strong></span></p>
+<ol style="list-style-type: decimal">
+<li><p>Écrivez un programme Spark qui effectue la même agrégation que dans l’exercice précédent.
+De plus, le programme doit utiliser le watermarking pour gérer les données tardives.
+Vous pouvez <a href="https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html#handling-late-data-and-watermarking" target="_blank">consulter le guide de programmation pour apprendre comment le faire</a></p></li>
+<li><p>Démarrez le programme Spark.</p></li>
+<li><p>Générez quelques données avec délai avec le programme <code>tempws_gen.py</code>.
+Une fois la génération de données terminée, vous pouvez arrêter le programme Spark.</p></li>
+<li><p>Visualisez les mots générés avec l’outil de visualisation.
+Les mots tardifs ont le délai indiqué entre parenthèses.</p></li>
+<li><p>Observez la sortie du programme Spark et décrivez comment
+le mécanisme de watermarking fonctionne sur cet exemple.</p></li>
+</ol>
+</div>
+</div>
+</div>
+
+          </div>
+
+          
+
+
+
+          
+        </div>
+
+        
+      </article>
+
+      
+
+    </main>
+  </div>
+</div>
+
+
+      
+
+    
+    
+    
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.4.1/jquery.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.imagesloaded/4.1.4/imagesloaded.pkgd.min.js" integrity="sha256-lqvxZrPLtfffUl2G/e7szqSvPBILGbwmsGE1MKlOi0Q=" crossorigin="anonymous"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.isotope/3.0.6/isotope.pkgd.min.js" integrity="sha256-CBrpuqrMhXwcLLUd5tvQ4euBHCdh7wGlDfNz8vbu/iI=" crossorigin="anonymous"></script>
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/fancybox/3.5.7/jquery.fancybox.min.js" integrity="sha256-yt2kYMy0w8AbtF89WXb2P1rfjcP/HTHLT7097U8Y5b8=" crossorigin="anonymous"></script>
+
+      
+
+      
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/highlight.min.js" integrity="sha256-eOgo0OtLL4cdq7RdwRUiGKLX9XsIJ7nGhWEKbohmVAQ=" crossorigin="anonymous"></script>
+        
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.18.1/languages/r.min.js"></script>
+        
+      
+
+    
+
+    
+    
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.5.1/leaflet.js" integrity="sha256-EErZamuLefUnbMBQbsEqu1USa+btR2oIlCpBJbyD4/g=" crossorigin="anonymous"></script>
+    
+
+    
+    
+    <script>const code_highlighting = true;</script>
+    
+
+    
+    
+    <script>const isSiteThemeDark = false;</script>
+    
+
+    
+
+    
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.1/anchor.min.js" integrity="sha256-pB/deHc9CGfFpJRjC43imB29Rse8tak+5eXqntO94ck=" crossorigin="anonymous"></script>
+    <script>
+      anchors.add();
+    </script>
+    
+
+    
+
+    
+    
+
+    
+    
+
+    
+    
+
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    <script src="/js/academic.min.3da86581634ab22d5bb3fc4505df30a5.js"></script>
+
+    
+
+
+
+
+
+
+  
+  
+
+  
+<div id="modal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Cite</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <pre><code class="tex hljs"></code></pre>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-outline-primary my-1 js-copy-cite" href="#" target="_blank">
+          <i class="fas fa-copy"></i> Copy
+        </a>
+        <a class="btn btn-outline-primary my-1 js-download-cite" href="#" target="_blank">
+          <i class="fas fa-download"></i> Download
+        </a>
+        <div id="modal-error"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

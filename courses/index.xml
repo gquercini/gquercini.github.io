@@ -19123,6 +19123,416 @@ the watermarking mechanism works on this example.&lt;/li&gt;
     </item>
     
     <item>
+      <title>Spark Structured Streaming</title>
+      <link>/courses/bigdata-exed/spark-structured-streaming/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>/courses/bigdata-exed/spark-structured-streaming/</guid>
+      <description>
+&lt;script src=&#34;/rmarkdown-libs/header-attrs/header-attrs.js&#34;&gt;&lt;/script&gt;
+
+
+&lt;p&gt;&lt;link rel=&#34;stylesheet&#34; href=&#34;/styles/course.css&#34;&gt;
+&lt;link rel=&#34;stylesheet&#34; href=&#34;/styles/cloud-computing.css&#34;&gt;&lt;/p&gt;
+&lt;!-- Le groupe auquel appartiennent les utilisateurs du cluster--&gt;
+&lt;!-- Les comptes utilisateur sont numérotés de la limite inférieure à la limite supérieure--&gt;
+&lt;!-- ############ FIN DES MODIFICATIONS ############ --&gt;
+&lt;div id=&#34;introduction&#34; class=&#34;section level1&#34; number=&#34;1&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;1&lt;/span&gt; Introduction&lt;/h1&gt;
+&lt;p&gt;L’objectif de ce tutoriel est d’apprendre à analyser les flux de données avec l’API Spark Structured Streaming.&lt;/p&gt;
+&lt;div class=&#34;infobox warning&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Documentation&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Pour répondre aux questions et effectuer les exercices, vous pouvez consulter les
+documentations suivantes :&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Le &lt;a href=&#34;https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html&#34; target=&#34;_blank&#34;&gt;guide de programmation Structured Streaming&lt;/a&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;La &lt;a href=&#34;https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/index.html&#34; target=&#34;_blank&#34;&gt;référence de l’API Spark SQL&lt;/a&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;première-activité&#34; class=&#34;section level1&#34; number=&#34;2&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;2&lt;/span&gt; Première activité&lt;/h1&gt;
+&lt;ul&gt;
+&lt;li&gt;Copiez le fichier &lt;code&gt;warmup.py&lt;/code&gt; dans votre répertoire personnel en tapant la commande suivante :&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;cp ~cpu_quercini/structured_streaming/warmup.py .&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-1&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 2.1  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Lisez le code et répondez aux questions suivantes.&lt;/strong&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;D’où ce programme obtient-il son entrée ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Quel type d’objet la variable &lt;code&gt;lines&lt;/code&gt; contient-elle (instruction à &lt;strong&gt;Ligne 28&lt;/strong&gt;)?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Où ce programme écrit-il sa sortie ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Quelle est la sortie de ce programme ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;À quoi est destinée l’option &lt;code&gt;checkpointLocation&lt;/code&gt; ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Que fait l’instruction &lt;code&gt;streamingQuery.awaitTermination()&lt;/code&gt; ?&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Vous pouvez maintenant vérifier vos réponses aux questions précédentes en &lt;strong&gt;exécutant le programme&lt;/strong&gt;.&lt;/p&gt;
+&lt;div class=&#34;infobox activitybox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Activité&lt;/strong&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Créez un répertoire de point de contrôle pour le premier exercice (par exemple, &lt;code&gt;checkpoint_dir&lt;/code&gt;) sous votre répertoire personnel
+&lt;code&gt;hdfs://sar01:9000/dga26m/dga26m_X&lt;/code&gt; &lt;strong&gt;dans HDFS&lt;/strong&gt;. La commande pour le faire est la suivante :&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;hdfs dfs -mkdir hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;2&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 21&lt;/strong&gt; du fichier &lt;code&gt;warmup.py&lt;/code&gt;. Choisissez un numéro de port dans l’intervalle [49152, 65535].&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 25&lt;/strong&gt; du fichier &lt;code&gt;warmup.py&lt;/code&gt;. Écrivez le chemin vers l’emplacement du point de contrôle que vous avez créé à l’étape 1.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Ouvrez une nouvelle fenêtre de terminal&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Dans la nouvelle fenêtre de terminal, démarrez un &lt;strong&gt;serveur netcat&lt;/strong&gt;.
+Utilisez la commande suivante. Remplacez &lt;code&gt;[port_number]&lt;/code&gt; par le numéro de port que vous avez choisi à l’étape 2. &lt;strong&gt;La commande restera bloquée en attente d’entrée. C’est normal.&lt;/strong&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;nc -lk [port_number]&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;6&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Dans l’ancienne fenêtre de terminal, exécutez le programme Spark avec &lt;code&gt;spark-submit&lt;/code&gt;. &lt;strong&gt;Attendez jusqu’à ce que Spark affiche le contenu du premier micro-batch&lt;/strong&gt;.
+&lt;strong&gt;En cas d’erreur du programme, supprimez tous les fichiers générés dans l’emplacement du point de contrôle avec la commande suivante et redémarrez le programme Spark.&lt;/strong&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;7&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Dans la fenêtre de terminal où le serveur netcat s’exécute, écrivez quelques lignes de texte.
+Regardez le terminal où le programme Spark s’exécute et observez la sortie.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox warning&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Arrêter le programme&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Lorsque vous avez terminé vos expériences, vous pouvez arrêter le programme Spark en tapant simplement CTRL-C dans le terminal où Spark s’exécute.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Supprimez tous les fichiers du répertoire de point de contrôle.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;N’arrêtez pas le serveur netcat&lt;/strong&gt;, vous en aurez besoin dans l’exercice suivant.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;déclencheurs&#34; class=&#34;section level1&#34; number=&#34;3&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;3&lt;/span&gt; Déclencheurs&lt;/h1&gt;
+&lt;p&gt;Dans un programme Structured Streaming, il est possible de définir un type de déclencheur (trigger)
+qui détermine à quel moment le programme interroge la source afin de récupérer et de traiter les nouvelles données disponibles.&lt;/p&gt;
+&lt;p&gt;En lisant le &lt;a href=&#34;https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html&#34; target=&#34;_blank&#34;&gt;guide de programmation Structured Streaming&lt;/a&gt;,
+répondez aux questions suivantes.&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-2&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 3.1  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Quel est le type de déclencheur dans le programme précédent ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Modifiez le code du programme précédent pour définir le
+type de déclencheur &lt;code&gt;Fixed interval micro-batches&lt;/code&gt;. Définissez un intervalle de 10 secondes.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Exécutez le programme. Écrivez de nombreuses lignes d’affilée sur le serveur netcat. Comment le comportement de ce programme diffère-t-il d’avant ?&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;emplacement-du-point-de-contrôle-et-mode-de-sortie&#34; class=&#34;section level1&#34; number=&#34;4&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;4&lt;/span&gt; Emplacement du point de contrôle et mode de sortie&lt;/h1&gt;
+&lt;p&gt;Nous allons maintenant voir l’impact de l’emplacement du point de contrôle et des modes de sortie sur une requête de streaming.&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-3&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 4.1  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Consultez à nouveau le &lt;a href=&#34;https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html&#34; target=&#34;_blank&#34;&gt;guide de programmation Structured Streaming&lt;/a&gt;,
+et vérifiez les options du mode de sortie.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Quel est le mode de sortie du programme précédent ?&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Vous allez maintenant développer un programme permettant de compter le nombre d’occurrences de chaque
+mot lu depuis une source de données.
+Avant de commencer, réalisez les étapes proposées dans l’activité suivante.&lt;/p&gt;
+&lt;div class=&#34;infobox activitybox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Activité&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Créez une copie du fichier &lt;code&gt;warmup.py&lt;/code&gt; et renommez-le en &lt;code&gt;wordcount.py&lt;/code&gt; en tapant la
+commande suivante :&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;cp warmup.py wordcount.py&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;Supprimez tous les fichiers de l’emplacement du point de contrôle en tapant la commande suivante :&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;hdfs dfs -rm -r hdfs://sar01:9000/dga26m/dga26m_X/checkpoint_dir/*&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-4&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 4.2  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;p&gt;Avant de coder le programme, vous devriez d’abord répondre aux questions suivantes :&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Examinez la sortie d’un batch obtenue lors des exécutions précédentes des programmes Spark. Combien de colonnes comporte le DataFrame affiché et quels sont leurs noms ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Quelles opérations faut-il effectuer pour calculer le nombre d’occurrences de chaque mot d’un batch à l’autre ? Sans tenir compte pour l’instant de la syntaxe des fonctions, décrivez simplement les opérations nécessaires de manière abstraite.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Consultez le &lt;a href=&#34;https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html&#34; target=&#34;_blank&#34;&gt;guide de programmation Structured Streaming&lt;/a&gt;.
+Quel mode de sortie ne pouvez-vous pas utiliser ? Pourquoi ?&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-5&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 4.3  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Ajoutez au fichier &lt;code&gt;wordcount.py&lt;/code&gt; les instructions pour compter le nombre d’occurrences de chaque mot dans
+le flux. Où allez-vous ajouter les nouvelles instructions ?&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;En vous basant sur la réponse aux exercices précédents, définissez le mode de sortie approprié. Vous avez deux choix.
+Essayez l’un d’entre eux.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Assurez-vous que le serveur netcat est toujours en cours d’exécution.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Exécutez le programme avec &lt;code&gt;spark-submit&lt;/code&gt;. Dans le terminal netcat, écrivez quelques lignes et observez la sortie du
+programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Arrêtez le programme Spark et exécutez-le à nouveau sans modifications et surtout sans supprimer l’emplacement de checkpoint.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Écrivez quelques lignes dans le terminal netcat et observez la sortie du programme Spark.
+Que se passe-t-il ?&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Afin de vérifier le bon fonctionnement du mécanisme de checkpointing, nous devons utiliser une source de données qui garantit la reprise de la lecture à partir du dernier offset traité.&lt;/p&gt;
+&lt;p&gt;Pour cela, nous pouvons utiliser un répertoire dans lequel de nouveaux fichiers texte sont
+déposés au fur et à mesure de leur arrivée.
+Spark surveille alors ce répertoire et traite les fichiers détectés comme une source de données en continu (streaming).&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-6&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 4.4  &lt;/strong&gt;&lt;/span&gt;
+1. Créez un répertoire sur HDFS destiné à recevoir des fichiers texte. Ce répertoire constituera notre source de données.&lt;/p&gt;
+&lt;ol start=&#34;2&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Modifiez le code afin que Spark lise les fichiers texte déposés dans ce répertoire. Pour cela, vous pourrez utiliser l’une des fonctions présentées dans la &lt;a href=&#34;https://spark.apache.org/docs/latest/api/python/reference/pyspark.ss/io.html&#34; target=&#34;_blank&#34;&gt;documentation PySpark&lt;/a&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Exécutez le programme. Celui-ci doit démarrer sans erreur et rester en attente de l’arrivée de nouveaux fichiers.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Dans le terminal où netcat était exécuté, arrêtez le processus. Générez ensuite de nouveaux fichiers texte dans le répertoire HDFS source à l’aide de la commande suivante :&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;&lt;code&gt;echo &#34;votre texte&#34; | hdfs dfs -put - &amp;lt;chemin vers la source&amp;gt;/&amp;lt;nom du fichier.txt&amp;gt;&lt;/code&gt;&lt;/p&gt;
+&lt;ol start=&#34;5&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Vérifiez que le programme Spark affiche bien les résultats correspondant aux fichiers déposés dans le répertoire source.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Déposez de nouveaux fichiers dans le répertoire et observez les résultats produits par Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Arrêtez le programme, puis relancez-le. Déposez à nouveau des fichiers dans le répertoire source et vérifiez que Spark reprend le traitement là où il s’était arrêté lors de la précédente exécution, grâce au mécanisme de checkpointing.&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;les-fenêtres-temporelles-dans-spark-structured-streaming&#34; class=&#34;section level1&#34; number=&#34;5&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;5&lt;/span&gt; Les fenêtres temporelles dans Spark Structured Streaming&lt;/h1&gt;
+&lt;div class=&#34;infobox warning&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Actions importantes à effectuer !&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Supprimez tous les fichiers du répertoire de point de contrôle et tous les fichiers générés dans la source.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Nous allons maintenant découvrir comment effectuer des agrégations sur une fenêtre glissante basée sur le temps d’événement.&lt;/p&gt;
+&lt;p&gt;Une &lt;strong&gt;source de données&lt;/strong&gt; donnée génère deux mots chaque seconde pendant une certaine durée.
+Chaque mot est accompagné d’un horodatage qui indique le moment exact où le mot est
+généré.
+Cet horodatage est le &lt;strong&gt;temps d’événement&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;Après avoir généré un mot, la source de données enregistre le mot et son horodatage dans
+un fichier CSV dans un répertoire sur HDFS.
+Pour plus de commodité, nous appellerons ce répertoire le &lt;strong&gt;répertoire source&lt;/strong&gt;.&lt;/p&gt;
+&lt;p&gt;À tout moment, la source contient zéro ou plusieurs fichiers CSV,
+où chaque fichier ne contient exactement qu’une seule ligne au format
+&lt;code&gt;mot,horodatage&lt;/code&gt; (sans espace avant ni après la virgule).&lt;/p&gt;
+&lt;div class=&#34;infobox activitybox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Activité&lt;/strong&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Copiez dans votre répertoire personnel le fichier &lt;code&gt;tempws_gen.py&lt;/code&gt; (la source de données) en tapant la commande suivante :
+le générateur de données que vous trouvez au chemin suivant&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;cp ~cpu_quercini/structured_streaming/tempws_gen.py .&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;2&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Copiez dans votre répertoire personnel le fichier &lt;code&gt;win_events.py&lt;/code&gt; en tapant la commande suivante :&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;cp ~cpu_quercini/structured_streaming/win_events.py .&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Vous devez maintenant compléter le code du fichier &lt;code&gt;win_events.py&lt;/code&gt;.&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-7&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 5.1  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Ouvrez le fichier &lt;code&gt;win_events.py&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 19.&lt;/strong&gt; Spécifiez le chemin vers le répertoire source que vous avez créé dans l’activité précédente.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 31.&lt;/strong&gt; Écrivez la requête pour compter le nombre d’occurrences de chaque mot dans une fenêtre de 10 secondes qui glisse toutes les 5 secondes.
+Consultez la &lt;a href=&#34;https://spark.apache.org/docs/latest/streaming/apis-on-dataframes-and-datasets.html#window-operations-on-event-time&#34; target=&#34;_blank&#34;&gt;documentation&lt;/a&gt; pour apprendre comment
+le faire.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 34.&lt;/strong&gt; Spécifiez le chemin vers le répertoire de point de contrôle.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;&lt;strong&gt;Complétez la ligne 40.&lt;/strong&gt; Écrivez le code pour écrire la sortie de la requête de streaming sur la console.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Utilisez des déclencheurs de 5 secondes.&lt;/li&gt;
+&lt;li&gt;Utilisez le mode de sortie &lt;code&gt;update&lt;/code&gt;.&lt;/li&gt;
+&lt;li&gt;N’oubliez pas de spécifier l’emplacement du répertoire de point de contrôle.&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Exécutez &lt;code&gt;win_events.py&lt;/code&gt; avec &lt;code&gt;spark-submit&lt;/code&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Si vous recevez des erreurs, arrêtez le programme. Corrigez les erreurs dans le code puis réexécutez le programme.&lt;/li&gt;
+&lt;li&gt;S’il n’y a pas d’erreur, le programme devrait rester bloqué en attente d’entrée. Laissez le programme attendre et passez à l’exercice suivant.&lt;/li&gt;
+&lt;/ul&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Nous testons maintenant le programme Spark.&lt;/p&gt;
+&lt;div class=&#34;infobox activitybox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Activité&lt;/strong&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Lancez le programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Ouvrez une nouvelle fenêtre de terminal. N’oubliez pas de saisir la commande &lt;code&gt;module load hadoop/3.4.0/none-none&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Créez un environnement virtuel Python à l’aide de la commande suivante :&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;python3 -m venv .venv&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;4&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Activez l’environnement virtuel à l’aide de la commande suivante :&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;source .venv/bin/activate&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;5&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Installez le module &lt;code&gt;hdfs&lt;/code&gt; à l’aide de la commande suivante. Le module sera utilisé par le programme générateur de données.
+La commande pourrait afficher des erreurs, elles ne devraient pas être bloquantes pour la suite
+de l’activité.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;pip install hdfs&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;6&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;Exécutez le programme générateur de données en tapant la commande suivante (&lt;strong&gt;n’oubliez pas de remplacer X par votre numéro de compte !&lt;/strong&gt;) :&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;python3 tempws_gen.py -s hdfs://sar01:9000/dga26m/dga26m_X/source_dir -u dga26m_X&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ol start=&#34;7&#34; style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Après avoir lancé le générateur de données, les mots générés s’affichent dans le terminal, vous devriez
+commencer à voir une sortie dans la fenêtre de terminal où vous avez lancé le programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Si vous devez réexécuter le programme Spark et le générateur de données, assurez-vous de &lt;strong&gt;supprimer tous les fichiers du
+répertoire de point de contrôle et du répertoire source&lt;/strong&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;p&gt;Nous voulons maintenant analyser la sortie du programme.&lt;/p&gt;
+&lt;div class=&#34;infobox activitybox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Activité&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Créez un nouveau dossier sur votre propre ordinateur (pas les ordinateurs du cluster) et ouvrez-le dans une nouvelle fenêtre Visual Studio Code.
+Pour plus de simplicité, appelons ce dossier &lt;code&gt;window_analysis&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Créez un environnement virtuel Python et installez &lt;code&gt;matplotlib&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Le script &lt;code&gt;tempws_gen.py&lt;/code&gt; a généré un fichier &lt;code&gt;gen_words.csv&lt;/code&gt; dans votre répertoire personnel du cluster.
+Ce fichier contient la liste de tous les mots générés avec les timestamps relatifs.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Ouvrez &lt;code&gt;gen_words.csv&lt;/code&gt; et copiez tout le contenu.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Créez un nouveau fichier &lt;code&gt;gen_words.csv&lt;/code&gt; sous &lt;code&gt;window_analysis&lt;/code&gt; et collez le contenu que vous
+avez copié à l’étape précédente.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Copiez le fichier &lt;code&gt;timeline_visualization.py&lt;/code&gt; dans votre répertoire personnel du cluster en tapant la commande suivante :&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;cp ~cpu_quercini/structured_streaming/timeline_visualization.py .&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Ouvrez le fichier &lt;code&gt;timeline_visualization.py&lt;/code&gt; et copiez tout son contenu.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Créez un nouveau fichier &lt;code&gt;timeline_visualization.py&lt;/code&gt; sous &lt;code&gt;window_analysis&lt;/code&gt; et
+collez le contenu que vous avez copié à l’étape précédente.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Dans la fenêtre Visual Studio Code où vous avez ouvert &lt;code&gt;window_analysis&lt;/code&gt;, ouvrez un terminal et exécutez la commande suivante :
+&lt;strong&gt;ATTENTION.&lt;/strong&gt; Si vous êtes sur macOS, vous devez taper &lt;code&gt;python3&lt;/code&gt; au lieu de &lt;code&gt;python&lt;/code&gt;.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;python timeline_visualization.py -i gen_words.csv -ft [first timestamp] -lt [last timestamp] -it 5 --slide 5&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;où :&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;&lt;code&gt;gen_words.csv&lt;/code&gt; est le fichier que vous avez créé précédemment.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Remplacez &lt;code&gt;first timestamp&lt;/code&gt; par le timestamp de la limite gauche de la première fenêtre (regardez la sortie de votre programme Spark).&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Remplacez &lt;code&gt;last timestamp&lt;/code&gt; par le timestamp de la limite droite de la dernière fenêtre (regardez la sortie de votre programme Spark).&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;L’option &lt;code&gt;-it&lt;/code&gt; est utilisée pour spécifier l’intervalle entre deux déclencheurs consécutifs.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;L’option &lt;code&gt;--slide&lt;/code&gt; est utilisée pour spécifier la fréquence de glissement de la fenêtre.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Le graphique affichera une ligne de grille à chaque déclencheur et une ligne bleue à chaque limite de fenêtre.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-8&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 5.2  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Analysez la sortie de votre programme Spark et la chronologie des mots générés.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Décrivez comment les comptages sont mis à jour par le programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div id=&#34;données-tardives-et-watermarking&#34; class=&#34;section level1&#34; number=&#34;6&#34;&gt;
+&lt;h1&gt;&lt;span class=&#34;header-section-number&#34;&gt;6&lt;/span&gt; Données tardives et watermarking&lt;/h1&gt;
+&lt;p&gt;Nous allons maintenant apprendre comment Structured Streaming gère
+les données tardives dans les agrégations par fenêtre.&lt;/p&gt;
+&lt;div class=&#34;infobox warning&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Supprimer les fichiers générés&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;p&gt;Supprimez tous les fichiers du répertoire source.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Supprimez tous les fichiers du répertoire de point de contrôle.&lt;/p&gt;&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/div&gt;
+&lt;p&gt;Le générateur de données &lt;code&gt;tempws_gen.py&lt;/code&gt;
+peut générer un flux de mots, dont certains
+pourraient être écrits dans le répertoire &lt;code&gt;tempws&lt;/code&gt; avec un certain
+délai. En d’autres termes, il y a un écart entre le temps d’événement (quand le mot est généré)
+et le temps de traitement (quand le mot est écrit dans le répertoire).&lt;/p&gt;
+&lt;div class=&#34;infobox warning&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Bon à savoir&lt;/strong&gt;&lt;/p&gt;
+&lt;p&gt;Pour générer des données avec un certain délai, vous pouvez utiliser la commande suivante (&lt;strong&gt;n’oubliez pas de remplacer le X par votre numéro de compte !&lt;/strong&gt;) :&lt;/p&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;python3 tempws_gen.py -s hdfs://sar01:9000/dga26m/dga26m_X/source_dir --delay 0.8&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Dans la commande précédente, le 0.8 indique que la probabilité qu’un événement arrive avec un certain délai est de 80%.
+Le délai est entre 5 et 15 secondes.
+Vous pouvez ajuster ces valeurs en utilisant les options appropriées. Pour en savoir plus, tapez la commande suivante :&lt;/p&gt;
+&lt;div align=&#34;center&#34;&gt;
+&lt;p&gt;&lt;code&gt;python3 tempws_gen.py --help&lt;/code&gt;&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;p&gt;Spark utilise un mécanisme appelé &lt;strong&gt;watermarking&lt;/strong&gt; pour spécifier le délai maximal qu’un événement peut prendre pour être
+compté. Si la différence entre l’heure d’arrivée et le temps d’événement
+est supérieure à un certain seuil (le watermark), les données tardives seront rejetées.&lt;/p&gt;
+&lt;div class=&#34;infobox exercisebox&#34;&gt;
+&lt;p&gt;&lt;strong&gt;Exercice&lt;/strong&gt;&lt;/p&gt;
+
+&lt;div class=&#34;exercise&#34;&gt;
+&lt;p&gt;&lt;span id=&#34;exr:unnamed-chunk-9&#34; class=&#34;exercise&#34;&gt;&lt;strong&gt;Exercise 6.1  &lt;/strong&gt;&lt;/span&gt;&lt;/p&gt;
+&lt;ol style=&#34;list-style-type: decimal&#34;&gt;
+&lt;li&gt;&lt;p&gt;Écrivez un programme Spark qui effectue la même agrégation que dans l’exercice précédent.
+De plus, le programme doit utiliser le watermarking pour gérer les données tardives.
+Vous pouvez &lt;a href=&#34;https://spark.apache.org/docs/latest/structured-streaming-programming-guide.html#handling-late-data-and-watermarking&#34; target=&#34;_blank&#34;&gt;consulter le guide de programmation pour apprendre comment le faire&lt;/a&gt;&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Démarrez le programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Générez quelques données avec délai avec le programme &lt;code&gt;tempws_gen.py&lt;/code&gt;.
+Une fois la génération de données terminée, vous pouvez arrêter le programme Spark.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Visualisez les mots générés avec l’outil de visualisation.
+Les mots tardifs ont le délai indiqué entre parenthèses.&lt;/p&gt;&lt;/li&gt;
+&lt;li&gt;&lt;p&gt;Observez la sortie du programme Spark et décrivez comment
+le mécanisme de watermarking fonctionne sur cet exemple.&lt;/p&gt;&lt;/li&gt;
+&lt;/ol&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+</description>
+    </item>
+    
+    <item>
       <title>Apache Spark — Structured Streaming</title>
       <link>/courses/big-data-marseille/tutorials/spark-streaming/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
